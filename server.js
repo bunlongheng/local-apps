@@ -54,6 +54,13 @@ app.use((req, res, next) => {
     "base-uri 'self'",
     "frame-ancestors 'none'",
   ].join('; '));
+  // The Caddy offline page is served from <app>.localhost and reads the hub for live
+  // status and the Start button; allow exactly those origins to read us, no credentials.
+  const origin = req.headers.origin;
+  if (origin && /^https?:\/\/[a-z0-9-]+\.localhost(?::\d+)?$/i.test(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   next();
 });
 app.use((req, res, next) => {

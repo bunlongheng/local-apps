@@ -1,3 +1,147 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App is off</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1115;color:#e2e8f0;font:16px/1.5 -apple-system,system-ui,sans-serif}main{text-align:center;padding:24px}h1{font-size:22px;margin:0 0 8px}p{margin:0;color:#94a3b8}a{color:#60a5fa}</style></head>
-<body><main><h1>This app is not running</h1><p>Start it from the <a href="http://localhost:9875">Local Apps dashboard</a>, then reload.</p></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App is parked</title>
+<link rel="icon" href="http://localhost:9875/icon.svg">
+<style>
+:root{--bg:#0d0d0d;--surface:#161616;--border:#222;--text:#c9c9c9;--muted:#8a8a8a;--strong:#fff;--up:#4ade80;--starting:#facc15;--down:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:var(--bg);color:var(--text);font:14px/1.6 "SF Mono","Fira Code",ui-monospace,Menlo,monospace;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{width:100%;max-width:min(560px,100%);min-width:0}
+.hero,.fleet,.about,.lede{min-width:0;max-width:100%}
+.hero{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.ring{position:relative;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border)}
+.ring::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid transparent;border-top-color:var(--muted);opacity:0;transition:opacity .3s}
+.ring.starting::before{opacity:1;border-top-color:var(--starting);animation:spin 1.1s linear infinite}
+.ring.up::before{opacity:1;border-color:var(--up)}
+.ring img{width:56px;height:56px;border-radius:12px;filter:grayscale(.6) brightness(.8);transition:filter .4s}
+.ring.starting img,.ring.up img{filter:none}
+h1{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.5px;color:var(--strong);word-break:break-word}
+h1 small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted);margin-top:8px}
+.lede{max-width:min(46ch,100%)}
+.actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;color:var(--bg);background:var(--strong);border:0;border-radius:8px;padding:11px 20px;cursor:pointer;min-height:44px}
+button:hover{background:#e6e6e6}
+button:disabled{background:var(--surface);color:var(--muted);border:1px solid var(--border);cursor:default}
+a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+a:hover{color:var(--strong)}
+:where(a,button):focus-visible{outline:2px solid var(--strong);outline-offset:3px}
+.note{font-size:12px;color:var(--muted);min-height:1.6em}
+.fleet{margin-top:44px;padding-top:24px;border-top:1px solid var(--border);display:none}
+.fleet.show{display:block}
+.fleet p{margin-bottom:14px}
+.fleet p b{color:var(--strong);font-weight:700}
+.grid{display:flex;flex-wrap:wrap;gap:8px}
+.cell{position:relative;width:34px;height:34px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;text-decoration:none}
+.cell img{width:20px;height:20px;border-radius:5px}
+.cell.down img{filter:grayscale(1) brightness(.6)}
+.cell i{position:absolute;right:-3px;bottom:-3px;width:9px;height:9px;border-radius:50%;background:var(--muted);border:2px solid var(--bg)}
+.cell.up i{background:var(--up)}.cell.starting i{background:var(--starting)}.cell.down i{background:var(--down)}
+.cell.me{border-color:var(--strong)}
+.cell:hover{border-color:var(--text)}
+.about{margin-top:40px;padding-top:24px;border-top:1px solid var(--border);display:flex;gap:14px;align-items:flex-start;color:var(--muted);font-size:12px}
+.about svg{flex:none;width:28px;height:28px;border-radius:7px}
+.about b{color:var(--text);font-weight:700}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring.starting::before{animation:none;border-color:var(--starting)}}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="ring" id="ring"><img id="icon" alt="" src="http://localhost:9875/icon.svg"></div>
+    <h1 id="title">This app is parked.<small>It is not running on this Mac.</small></h1>
+    <p class="lede" id="lede">Local Apps keeps apps you are not using parked at zero cost. Start it here and this page reloads itself the moment it answers.</p>
+    <div class="actions">
+      <button id="start" type="button">Start</button>
+      <a href="http://localhost:9875">Open the dashboard</a>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+  <section class="fleet" id="fleet">
+    <p id="counts"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="about">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0f1117"/><circle cx="160" cy="160" r="52" fill="#22c55e"/><circle cx="256" cy="160" r="52" fill="#22c55e"/><circle cx="352" cy="160" r="52" fill="#22c55e"/><circle cx="160" cy="256" r="52" fill="#22c55e"/><circle cx="256" cy="256" r="52" fill="#ef4444"/><circle cx="352" cy="256" r="52" fill="#22c55e"/><circle cx="160" cy="352" r="52" fill="#22c55e"/><circle cx="256" cy="352" r="52" fill="#22c55e"/><circle cx="352" cy="352" r="52" fill="#f59e0b"/></svg>
+    <p><b>Local Apps</b> is the self-healing dashboard behind this page. Register an app once and it gets a port, a reverse proxy and a LaunchAgent, a health check every 30 seconds, and 5 levels of auto-repair when it crashes. 1 Node process, 2 dependencies. <a href="https://github.com/bunlongheng/local-apps">Source on GitHub</a>.</p>
+  </section>
+</main>
+<script>
+(function () {
+  var HUB = 'http://localhost:9875';
+  var id = location.hostname.replace(/\.localhost$/, '');
+  var $ = function (s) { return document.getElementById(s); };
+  var ring = $('ring'), icon = $('icon'), start = $('start'), note = $('note');
+  var state = 'parked';
+  document.title = id + ' is parked';
+  $('title').innerHTML = '<span></span><small>It is not running on this Mac.</small>';
+  $('title').firstChild.textContent = id + ' is parked.';
+  start.textContent = 'Start ' + id;
+  icon.src = HUB + '/favicons/' + encodeURIComponent(id) + '.png';
+  icon.onerror = function () { icon.onerror = null; icon.src = HUB + '/icon.svg'; };
+
+  function api(path, opts) { return fetch(HUB + path, opts).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+
+  function render(apps, icons) {
+    var me = null, n = { up: 0, starting: 0, down: 0 }, grid = $('grid');
+    apps.forEach(function (a) { n[a.status] = (n[a.status] || 0) + 1; if (a.id === id) me = a; });
+    $('counts').innerHTML = '<b>' + apps.length + ' apps</b> on this Mac: ' + n.up + ' up, ' + n.starting + ' starting, ' + n.down + ' parked.';
+    var order = { up: 0, starting: 1, down: 2 };
+    grid.textContent = '';
+    apps.slice().sort(function (a, b) { return (order[a.status] - order[b.status]) || a.id.localeCompare(b.id); }).forEach(function (a) {
+      var cell = document.createElement('a');
+      cell.className = 'cell ' + a.status + (a.id === id ? ' me' : '');
+      cell.href = a.caddyUrl || a.localUrl || '#';
+      cell.title = a.id + ' (' + (a.status === 'down' ? 'parked' : a.status) + ')';
+      var img = document.createElement('img'); img.alt = ''; img.src = icons[a.id] ? HUB + icons[a.id] : HUB + '/icon.svg';
+      cell.appendChild(img); cell.appendChild(document.createElement('i')); grid.appendChild(cell);
+    });
+    $('fleet').classList.add('show');
+    return me;
+  }
+
+  function refresh() {
+    return Promise.all([api('/api/status'), api('/api/favicons').catch(function () { return {}; })]).then(function (r) {
+      var me = render(Array.isArray(r[0]) ? r[0] : (r[0].apps || []), r[1]);
+      if (!me) { start.hidden = true; note.textContent = id + '.localhost is not registered on the dashboard.'; return; }
+      if (me.status === 'up' && state !== 'starting') { ring.className = 'ring up'; note.textContent = 'The dashboard says it is up. Reloading.'; setTimeout(function () { location.reload(); }, 800); }
+      else if (me.status === 'starting' && state === 'parked') { starting(); }
+    }).catch(function () {
+      $('lede').textContent = 'The Local Apps dashboard is not reachable from here. Open it to start this app, then reload.';
+      start.hidden = true;
+    });
+  }
+
+  var tries = 0;
+  function poll() {
+    tries++;
+    fetch(location.href, { method: 'HEAD', cache: 'no-store' }).then(function (r) { if (r.ok) location.reload(); else again(); }, again);
+    function again() {
+      if (tries > 60) { ring.className = 'ring'; state = 'parked'; start.disabled = false; start.textContent = 'Start ' + id; note.innerHTML = 'Still not answering after 90 seconds. <a href="' + HUB + '">Check its log on the dashboard</a>.'; return; }
+      setTimeout(poll, 1500);
+    }
+  }
+  function starting() {
+    state = 'starting'; ring.className = 'ring starting';
+    start.disabled = true; start.textContent = 'Starting ' + id;
+    note.textContent = 'Waiting for ' + id + ' to answer. This page reloads on its own.';
+    tries = 0; setTimeout(poll, 2000);
+  }
+
+  start.addEventListener('click', function () {
+    start.disabled = true;
+    api('/api/start/' + encodeURIComponent(id), { method: 'POST' }).then(starting, function () {
+      start.disabled = false; note.innerHTML = 'The dashboard could not start it. <a href="' + HUB + '">Open the dashboard</a> to see why.';
+    });
+  });
+
+  refresh();
+  setInterval(function () { if (state === 'parked') refresh(); }, 10000);
+})();
+</script>
+</body>
+</html>
